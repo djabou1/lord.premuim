@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام البوتات المتقدم</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2ecc71;
+            --accent-color: #f39c12;
+            --dark-color: #2c3e50;
+            --light-color: #ecf0f1;
+            --danger-color: #e74c3c;
+            --success-color: #27ae60;
+            --border-radius: 15px;
+            --box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        .dark-mode {
+            --primary-color: #2980b9;
+            --secondary-color: #27ae60;
+            --accent-color: #e67e22;
+            --dark-color: #ecf0f1;
+            --light-color: #2c3e50;
+            --danger-color: #c0392b;
+            --success-color: #2ecc71;
+            --box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: var(--transition);
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--dark-color);
+            padding: 20px;
+        }
+        
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+        }
+
+        .dark-mode .container {
+            background: rgba(44, 62, 80, 0.95);
+        }
+        
+        .auth-screen, .dashboard, .content-page {
+            padding: 30px;
+            min-height: 600px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+        
+        .header p {
+            color: var(--dark-color);
+            font-size: 16px;
+        }
+
+        .dark-mode .header p {
+            color: var(--light-color);
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .dark-mode .input-group label {
+            color: var(--light-color);
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .dark-mode .input-group input {
+            background-color: #34495e;
+            border-color: #2c3e50;
+            color: var(--light-color);
+        }
+        
+        .input-group input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-3px);
+        }
+
+        .btn-secondary {
+            background: var(--accent-color);
+        }
+
+        .btn-secondary:hover {
+            background: #d35400;
+        }
+        
+        .dashboard, .content-page {
+            display: none;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .dark-mode .dashboard-header {
+            border-bottom-color: #34495e;
+        }
+        
+        .dashboard-title {
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dark-mode .dashboard-title {
+            color: var(--light-color);
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .logout-btn, .back-btn {
+            background: var(--danger-color);
+            padding: 10px 15px;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .logout-btn:hover, .back-btn:hover {
+            background: #c0392b;
+            transform: translateY(-3px);
+        }
+
+        .theme-toggle {
+            background: var(--accent-color);
+            padding: 10px 15px;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .theme-toggle:hover {
+            background: #d35400;
+            transform: translateY(-3px);
+        }
+        
+        .icons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+        
+        .icon-item {
+            background: white;
+            padding: 25px 20px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .dark-mode .icon-item {
+            background: #34495e;
+        }
+        
+        .icon-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+        
+        .icon-item i {
+            font-size: 50px;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+        
+        .icon-item h3 {
+            color: var(--dark-color);
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .dark-mode .icon-item h3 {
+            color: var(--light-color);
+        }
+        
+        .icon-item p {
+            color: #7f8c8d;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .icon-item:nth-child(2) i { color: var(--secondary-color); }
+        .icon-item:nth-child(3) i { color: var(--danger-color); }
+        .icon-item:nth-child(4) i { color: var(--accent-color); }
+        .icon-item:nth-child(5) i { color: #9b59b6; }
+        .icon-item:nth-child(6) i { color: #1abc9c; }
+        .icon-item:nth-child(7) i { color: #34495e; }
+
+        .dark-mode .icon-item:nth-child(7) i { color: #ecf0f1; }
+        
+        .message {
+            text-align: center;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .error {
+            background: #ffecec;
+            color: var(--danger-color);
+            border: 1px solid #f5aca6;
+        }
+
+        .dark-mode .error {
+            background: #612521;
+            border-color: #8d3f3a;
+        }
+
+        .remember-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .content-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .dark-mode .content-header {
+            border-bottom-color: #34495e;
+        }
+
+        .content-body {
+            line-height: 1.8;
+        }
+
+        .content-body h3 {
+            margin: 20px 0 10px;
+            color: var(--primary-color);
+        }
+
+        .dark-mode .content-body h3 {
+            color: var(--accent-color);
+        }
+
+        .content-body p {
+            margin-bottom: 15px;
+            color: var(--dark-color);
+        }
+
+        .dark-mode .content-body p {
+            color: var(--light-color);
+        }
+
+        .content-body ul {
+            margin: 15px 0;
+            padding-right: 20px;
+        }
+
+        .content-body li {
+            margin-bottom: 10px;
+            color: var(--dark-color);
+        }
+
+        .dark-mode .content-body li {
+            color: var(--light-color);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: var(--primary-color);
+            color: white;
+            font-size: 12px;
+            margin: 0 5px;
+        }
+
+        .badge.vip {
+            background: var(--accent-color);
+        }
+
+        @media (max-width: 992px) {
+            .icons-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                width: 95%;
+                margin: 20px auto;
+            }
+            
+            .icons-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .auth-screen, .dashboard, .content-page {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- شاشة المصادقة -->
+        <div class="auth-screen" id="authScreen">
+            <div class="header">
+                <h1>نظام البوتات المتقدم</h1>
+                <p>يرجى إدخال المفتاح الجماعي للدخول إلى النظام</p>
+            </div>
+            
+            <div class="input-group">
+                <label for="accessKey">المفتاح الجماعي</label>
+                <input type="password" id="accessKey" placeholder="أدخل المفتاح الجماعي هنا">
+            </div>
+
+            <div class="remember-group">
+                <input type="checkbox" id="rememberKey">
+                <label for="rememberKey">تذكر المفتاح على هذا الجهاز</label>
+            </div>
+            
+            <button class="btn" onclick="checkAccess()">
+                <i class="fas fa-sign-in-alt"></i>
+                الدخول إلى النظام
+            </button>
+            
+            <div id="errorMessage" class="message error">
+                <i class="fas fa-exclamation-circle"></i>
+                المفتاح الذي أدخلته غير صحيح. يرجى المحاولة مرة أخرى.
+            </div>
+        </div>
+        
+        <!-- لوحة التحكم -->
+        <div class="dashboard" id="dashboard">
+            <div class="dashboard-header">
+                <h2 class="dashboard-title">
+                    <i class="fas fa-tachometer-alt"></i>
+                    لوحة تحكم النظام
+                </h2>
+                <div class="header-actions">
+                    <div class="theme-toggle" onclick="toggleTheme()">
+                        <i class="fas fa-moon"></i>
+                        الوضع الليلي
+                    </div>
+                    <a href="#" class="logout-btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        تسجيل الخروج
+                    </a>
+                </div>
+            </div>
+            
+            <div class="icons-grid">
+                <div class="icon-item" onclick="showContent('timeDeals')">
+                    <i class="fas fa-clock"></i>
+                    <h3>صفقات زمنية</h3>
+                    <p>إدارة الصفقات حسب التوقيت والاستفادة من التقلبات السوقية</p>
+                </div>
+                
+                <div class="icon-item" onclick="showContent('botUsage')">
+                    <i class="fas fa-robot"></i>
+                    <h3>طريقة استعمال البوتات</h3>
+                    <p>دليل استخدام البوتات المتاحة وكيفية تحقيق أقصى استفادة</p>
+                </div>
+                
+                <div class="icon-item" onclick="showContent('qutexSignals')">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>إشارات كيوتكس</h3>
+                    <p>الإشارات والتنبيهات المتاحة لأنظمة كيوتكس التداولية</p>
+                </div>
+                
+                <div class="icon-item" onclick="showContent('pocketSignals')">
+                    <i class="fas fa-box-open"></i>
+                    <h3>إشارات بوكت أوبشن</h3>
+                    <p>إشارات خيارات الحزمة والاستراتيجيات المتقدمة</p>
+                </div>
+                
+                <div class="icon-item" onclick="showContent('globalSignals')">
+                    <i class="fas fa-globe"></i>
+                    <h3>إشارات على التوقيت العالمي</h3>
+                    <p>إشارات التوقيت العالمي المنسقة والمدروسة</p>
+                </div>
+                
+                <div class="icon-item" onclick="showContent('vipTeam')">
+                    <i class="fas fa-crown"></i>
+                    <h3>VIP Team Lord <span class="badge vip">VIP</span></h3>
+                    <p>فريق اللورد الخاص وأفضل الإشارات الحصرية</p>
+                </div>
+                
+                <div class="icon-item" onclick="showContent('aboutUs')">
+                    <i class="fas fa-info-circle"></i>
+                    <h3>لمحة عنا</h3>
+                    <p>معلومات عن النظام والشركة وطريقة العمل</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- صفحة المحتوى -->
+        <div class="content-page" id="contentPage">
+            <div class="dashboard-header">
+                <h2 class="dashboard-title" id="contentTitle"></h2>
+                <div class="header-actions">
+                    <div class="theme-toggle" onclick="toggleTheme()">
+                        <i class="fas fa-moon"></i>
+                        الوضع الليلي
+                    </div>
+                    <a href="#" class="back-btn" onclick="backToDashboard()">
+                        <i class="fas fa-arrow-right"></i>
+                        العودة
+                    </a>
+                </div>
+            </div>
+
+            <div class="content-body" id="contentBody">
+                <!-- سيتم تعبئة المحتوى هنا -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // المفتاح الصحيح للدخول (يمكن تغييره)
+        const correctKey = "12345";
+        let currentTheme = 'light';
+        
+        // التحقق من وجود مفتاح محفوظ
+        window.onload = function() {
+            const rememberedKey = localStorage.getItem('savedAccessKey');
+            if (rememberedKey) {
+                document.getElementById('accessKey').value = rememberedKey;
+                document.getElementById('rememberKey').checked = true;
+            }
+
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                enableDarkMode();
+            }
+        }
+        
+        function checkAccess() {
+            const enteredKey = document.getElementById('accessKey').value;
+            const rememberKey = document.getElementById('rememberKey').checked;
+            const errorMessage = document.getElementById('errorMessage');
+            const authScreen = document.getElementById('authScreen');
+            const dashboard = document.getElementById('dashboard');
+            
+            if (enteredKey === correctKey) {
+                // حفظ المفتاح إذا طلب المستخدم ذلك
+                if (rememberKey) {
+                    localStorage.setItem('savedAccessKey', enteredKey);
+                } else {
+                    localStorage.removeItem('savedAccessKey');
+                }
+                
+                authScreen.style.display = 'none';
+                dashboard.style.display = 'block';
+                errorMessage.style.display = 'none';
+            } else {
+                errorMessage.style.display = 'block';
+                // اهتزاز زر الدخول عند الخطأ
+                const btn = document.querySelector('.btn');
+                btn.style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    btn.style.animation = '';
+                }, 500);
+            }
+        }
+        
+        function logout() {
+            document.getElementById('authScreen').style.display = 'block';
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('contentPage').style.display = 'none';
+            document.getElementById('accessKey').value = '';
+        }
+
+        function backToDashboard() {
+            document.getElementById('dashboard').style.display = 'block';
+            document.getElementById('contentPage').style.display = 'none';
+        }
+
+        function showContent(contentType) {
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('contentPage').style.display = 'block';
+            
+            const contentTitle = document.getElementById('contentTitle');
+            const contentBody = document.getElementById('contentBody');
+            
+            // محتوى مختلف لكل قسم
+            switch(contentType) {
+                case 'timeDeals':
+                    contentTitle.innerHTML = '<i class="fas fa-clock"></i> صفقات زمنية';
+                    contentBody.innerHTML = `
+                        <div class="content-header">
+                            <h2>إدارة الصفقات الزمنية</h2>
+                            <p>استفد من التقلبات السوقية في أوقات محددة</p>
+                        </div>
+                        <h3>مزايا النظام</h3>
+                        <p>نظام الصفقات الزمنية يتيح لك الاستفادة من الأوقات التي تشهد تقلبات سوقية كبيرة لتحقيق أرباح أعلى.</p>
+                        
+                        <h3>كيفية العمل</h3>
+                        <p>يعتمد النظام على تحليل السوق في أوقات محددة من اليوم وتقديم إشارات شراء وبيع دقيقة.</p>
+                        
+                        <h3>الأوقات المفضلة</h3>
+                        <ul>
+                            <li> opening bell (9:30 AM - 10:30 AM EST)</li>
+                            <li> midday (12:00 PM - 1:00 PM EST)</li>
+                            <li> power hour (3:00 PM - 4:00 PM EST)</li>
+                        </ul>
+                    `;
+                    break;
+                    
+                case 'botUsage':
+                    contentTitle.innerHTML = '<i class="fas fa-robot"></i> طريقة استعمال البوتات';
+                    contentBody.innerHTML = `
+                        <div class="content-header">
+                            <h2>دليل استخدام البوتات</h2>
+                            <p>استفد من البوتات لتحقيق أعلى النتائج</p>
+                        </div>
+                        <h3>إعداد البوت</h3>
+                        <p>لبدء استخدام البوت، قم باتباع الخطوات التالية:</p>
+                        <ol>
+                            <li>قم بتسجيل الدخول إلى حسابك</li>
+                            <li>انتقل إلى إعدادات البوت</li>
+                            <li>اضبط المعلمات حسب استراتيجيتك</li>
+                            <li>حدد مبلغ التداول والمخاطرة</li>
+                            <li>شغّل البوت واتبع الأداء</li>
+                        </ol>
+                        
+                        <h3>نصائح مهمة</h3>
+                        <ul>
+                            <li>لا تخاطر بأكثر من 2% من رأس المال في صفقة واحدة</li>
+                            <li>راجع أداء البوت بشكل دوري</li>
+                            <li>تأكد من وجود اتصال مستقر بالإنترنت</li>
+                        </ul>
+                    `;
+                    break;
+                    
+                case 'aboutUs':
+                    contentTitle.innerHTML = '<i class="fas fa-info-circle"></i> لمحة عنا';
+                    contentBody.innerHTML = `
+                        <div class="content-header">
+                            <h2>من نحن</h2>
+                            <p>نظام متقدم لإشارات التداول والاستثمار</p>
+                        </div>
+                        <h3>رسالتنا</h3>
+                        <p>نسعى لتقديم أفضل إشارات التداول وأدقها للمستثمرين العرب، باستخدام أحدث التقنيات والتحليلات السوقية.</p>
+                        
+                        <h3>فريقنا</h3>
+                        <p>يتكون فريقنا من محترفين في مجال التحليل المالي والتقني، بالإضافة إلى مبرمجين وخبراء في الذكاء الاصطناعي.</p>
+                        
+                        <h3>شركاؤنا</h3>
+                        <p>نعمل مع أفضل منصات التداول العالمية وشركات التحليل المالي لتقديم قيمة حقيقية لعملائنا.</p>
+                    `;
+                    break;
+                    
+                default:
+                    contentTitle.innerHTML = '<i class="fas fa-info-circle"></i> المحتوى';
+                    contentBody.innerHTML = `
+                        <div class="content-header">
+                            <h2>محتويات قريباً</h2>
+                            <p>هذا القسم قيد التطوير وسيتم إضافة المحتوى قريباً</p>
+                        </div>
+                        <p>نعمل حالياً على تطوير هذا القسم وإضافة محتوى قيم لك.</p>
+                        <p>شكراً لصبرك واهتمامك!</p>
+                    `;
+            }
+        }
+
+        function toggleTheme() {
+            if (currentTheme === 'light') {
+                enableDarkMode();
+            } else {
+                disableDarkMode();
+            }
+        }
+
+        function enableDarkMode() {
+            document.body.classList.add('dark-mode');
+            document.querySelector('.theme-toggle i').className = 'fas fa-sun';
+            document.querySelector('.theme-toggle').innerHTML = '<i class="fas fa-sun"></i> الوضع النهاري';
+            currentTheme = 'dark';
+            localStorage.setItem('theme', 'dark');
+        }
+
+        function disableDarkMode() {
+            document.body.classList.remove('dark-mode');
+            document.querySelector('.theme-toggle i').className = 'fas fa-moon';
+            document.querySelector('.theme-toggle').innerHTML = '<i class="fas fa-moon"></i> الوضع الليلي';
+            currentTheme = 'light';
+            localStorage.setItem('theme', 'light');
+        }
+        
+        // للسماح بالدخول عند الضغط على زر Enter في حقل الإدخال
+        document.getElementById('accessKey').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkAccess();
+            }
+        });
+
+        // إضافة تأثير الاهتزاز
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0% { transform: translateX(0); }
+                20% { transform: translateX(-10px); }
+                40% { transform: translateX(10px); }
+                60% { transform: translateX(-10px); }
+                80% { transform: translateX(10px); }
+                100% { transform: translateX(0); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
